@@ -1,0 +1,68 @@
+{
+  "name": "slidemang",
+  "productName": "SlideMang",
+  "version": "3.0.0",
+  "description": "Controller + OBS display windows with built-in network server",
+  "author": "KaLaMangVT",
+  "license": "SEE LICENSE IN LICENSE",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/run-tests.js",
+    "dist": "electron-builder --win portable",
+    "dist:zip": "electron-builder --win zip",
+    "dist:store": "electron-builder --win appx"
+  },
+  "slidemang": {
+    "links": {
+      "github": "https://github.com/KaLaMangVT/SlideMang",
+      "donate": "https://sociabuzz.com/kalamangvt/donate",
+      "youtube": "https://www.youtube.com/@KaLaMangVT"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.kalamangvt.slidemang",
+    "productName": "SlideMang",
+    "files": [
+      "main.js",
+      "preload-window.js",
+      "preload-launcher.js",
+      "src/**",
+      "web/**",
+      "launcher/**",
+      "defaults/**",
+      "locales/**",
+      "package.json",
+      "build/icon.png"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "SlideMang.exe"
+    },
+    "appx": {
+      "identityName": "32489KaLaMangVT.SlideMang",
+      "publisher": "CN=400F4390-1108-4063-8B5B-A467AEF0D55C",
+      "publisherDisplayName": "KaLaMangVT",
+      "applicationId": "SlideMang",
+      "displayName": "SlideMang",
+      "backgroundColor": "transparent",
+      "languages": [
+        "en-US",
+        "th-TH"
+      ],
+      "artifactName": "SlideMang-${version}.appx"
+    }
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
