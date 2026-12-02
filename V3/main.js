@@ -22,12 +22,18 @@ const pkg = require('./package.json');
 
 /* ---------- folders ---------- */
 // npm start: the project folder. Packaged .exe: the folder that holds the .exe (portable).
+<<<<<<< HEAD
 // Microsoft Store (MSIX/AppX): the install folder is read-only, so use Documents\SlideMang.
 const ROOT = !app.isPackaged
     ? __dirname
     : process.windowsStore
         ? path.join(app.getPath('documents'), 'SlideMang')
         : (process.env.PORTABLE_EXECUTABLE_DIR || path.dirname(process.execPath));
+=======
+const ROOT = app.isPackaged
+    ? (process.env.PORTABLE_EXECUTABLE_DIR || path.dirname(process.execPath))
+    : __dirname;
+>>>>>>> 758663cbf17c3209562bf9d6be118f122f4491d2
 const DATA_DIR = path.join(ROOT, 'data');
 const MEDIA_DIR = path.join(ROOT, 'media');
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
