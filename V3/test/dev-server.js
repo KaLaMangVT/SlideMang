@@ -11,6 +11,7 @@ const { createMediaStore } = require('../src/media-store');
 const { createSession } = require('../src/session');
 const { createI18n } = require('../src/i18n');
 const { createObsBridge } = require('../src/obs-bridge');
+const fonts = require('../src/fonts');
 
 const APP = path.join(__dirname, '..');
 const port = parseInt(process.argv[2] || '8799', 10);
@@ -41,6 +42,7 @@ const server = createAppServer({
         obsThumbs: (n, w) => obs.screenshots(n, w),
         onConfigSaved: () => { session.onConfigChanged(); obs.sync(true); server.broadcast(configStore.get().channel, { type: 'SM_RELOAD', roles: ['display', 'controller'] }); },
         onReloadDisplays: () => server.broadcast(configStore.get().channel, { type: 'SM_RELOAD', roles: ['display'] }),
+        listFonts: () => fonts.listFontsAsync(),
         onDefaultsRequested: () => mediaStore.ensureSamples(path.join(APP, 'defaults', 'media')),
         onLanguage: (c) => { settings.language = c; server.broadcast(configStore.get().channel, { type: 'SM_RELOAD', roles: ['controller', 'setup'] }); }
     }
@@ -52,3 +54,7 @@ obs = createObsBridge({ getObsSettings: () => settings.obs, getConfig: () => con
     onScenes: (sc) => server.broadcast(configStore.get().channel, { type: 'OBS_SCENES', current: sc.current, list: sc.list }), log: (m) => console.log('[obs]', m) });
 obs.start();
 server.start(port, '127.0.0.1').then((p) => console.log('dev server on http://127.0.0.1:' + p));
+fonts.listFontsAsync().then((list) => {
+    const r = fonts.fixConfigFonts(configStore.get(), list);
+    if (r.changed.length) { configStore.save(r.cfg); session.onConfigChanged(); console.log('fonts reset:', r.changed.join(', ')); }
+});

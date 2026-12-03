@@ -172,6 +172,12 @@ function createAppServer(opts) {
                 .then((r) => sendJson(res, 200, Object.assign({ ok: true }, r))).catch((e) => apiError(res, e));
         }
         if (p === '/api/session' && m === 'GET') return sendJson(res, 200, { session: getSession() });
+        /* fonts installed on the computer that runs SlideMang (Titlebar font picker) */
+        if (p === '/api/fonts' && m === 'GET') {
+            return Promise.resolve(hooks.listFonts ? hooks.listFonts() : [])
+                .then((list) => sendJson(res, 200, { fonts: list || [] }))
+                .catch(() => sendJson(res, 200, { fonts: [] }));
+        }
         /* Controller Save / Load: always the same file, data/controller-save.json (no file picker) */
         if (p === '/api/save-file' && m === 'GET') {
             const file = path.join(dataDir, SAVE_FILE);

@@ -1,25 +1,17 @@
 {
   "name": "slidemang",
   "productName": "SlideMang",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Controller + OBS display windows with built-in network server",
   "author": "KaLaMangVT",
-<<<<<<< HEAD
   "license": "SEE LICENSE IN LICENSE",
-=======
-  "license": "GPL-3.0",
->>>>>>> 758663cbf17c3209562bf9d6be118f122f4491d2
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "test": "node test/run-tests.js",
     "dist": "electron-builder --win portable",
-<<<<<<< HEAD
     "dist:zip": "electron-builder --win zip",
     "dist:store": "electron-builder --win appx"
-=======
-    "dist:zip": "electron-builder --win zip"
->>>>>>> 758663cbf17c3209562bf9d6be118f122f4491d2
   },
   "slidemang": {
     "links": {
@@ -55,7 +47,6 @@
     },
     "portable": {
       "artifactName": "SlideMang.exe"
-<<<<<<< HEAD
     },
     "appx": {
       "identityName": "32489KaLaMangVT.SlideMang",
@@ -69,8 +60,6 @@
         "th-TH"
       ],
       "artifactName": "SlideMang-${version}.appx"
-=======
->>>>>>> 758663cbf17c3209562bf9d6be118f122f4491d2
     }
   },
   "engines": {

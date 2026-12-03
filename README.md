@@ -76,7 +76,7 @@ See the full list on the [Releases](https://github.com/KaLaMangVT/SlideMang/rele
 - **Switch images and videos** on stream using PREV / NEXT buttons, Quick Panel cards, or keyboard shortcuts, complete with transition effects (Cut, Fade, 4-directional Slide, Random).
 - **Show cameras and window / screen captures as slides** — the device is opened only while that slide is on air.
 - **Control OBS directly** — turn OBS sources on/off with slides, and switch OBS scenes from the Controller.
-- **Insert Title Bars** with 30 built-in designs, live text editing (HTML supported), or pick from prepared presets.
+- **Insert Title Bars** with 36 built-in color designs, 2 bar styles (Type 1: header beside the text, Type 2: label on top with the text box below) and 4 corner options, live text editing (HTML supported), or pick from prepared presets.
 - **Backgrounds** separated into an independent layer using static images, looping videos, cameras, captures or OBS sources.
 - **Auto Slide** automatically changes images based on a set timer.
 - **Transparent Display Windows** split into 3 separate windows (Titlebar / Slides / Background) ready for OBS Window Capture.
@@ -399,7 +399,7 @@ Pre-configured title bar presets ready to trigger instantly from the Controller 
 | **Bar Name** | Name displayed on the Controller card |
 | **Header** | Header text (optional) |
 | **Body** | Main text supporting **HTML** like `<b>bold</b>` or sizing via `<div style="font-size:70px;">…</div>` |
-| **Design** | Select design 1–30 (color previews shown next to field) |
+| **Design** | Select design 1–36 (color previews shown next to field) |
 | **Position** | Center / Left / Right |
 | **Edge Dist (%)** | Distance from left/right edge (used when aligned left or right) |
 | **Bottom Dist (%)** | Distance from the bottom of the screen |
@@ -510,7 +510,7 @@ Open via the **Controller** button in the Launcher (or via URL on a mobile/exter
   <img src="docs/images/04-controller-titlebar.png" alt="Controller: Title Bar" width="720">
 </p>
 
-1. **Select Design (1–30):** Click a number to choose.
+1. **Select Design (1–36):** Click a number to choose.
 2. **Position & Style Settings** (click to collapse): Screen position · Bottom distance · Show/Hide header · Text alignment · Box width (Auto/Custom %) · Background image
 3. **Type Text:** **Header** and **Body (HTML supported)** boxes.
 4. **Action Buttons**

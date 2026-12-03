@@ -28,6 +28,14 @@ function tmp() { return fs.mkdtempSync(path.join(os.tmpdir(), 'sm-test-')); }
         assert.deepStrictEqual(c.bgs, ['x.png', '', '']);
         assert.strictEqual(c.channel, 'obs_control');
     });
+    await test('titlebar presets keep bar style and corners', () => {
+        const c = normalize({ titlebars: [
+            { header: 'Q', body: 'x', preset: 'p31', layout: 'stack', corner: 'pill', accent: 'both', headPos: 'right' },
+            { header: 'Q', body: 'y', layout: 'weird', corner: 'round', accent: 'top', headPos: 'middle' },
+            { header: 'Q', body: 'z' }] });
+        assert.deepStrictEqual(c.titlebars.map((t) => [t.preset, t.layout, t.corner, t.accent, t.headPos]),
+            [['p31', 'stack', 'pill', 'both', 'right'], ['p1', 'row', 'auto', 'left', 'center'], ['p1', 'row', 'auto', 'left', 'center']]);
+    });
     await test('OBS Source items need a source', () => {
         const c = normalize({ list: [{ type: 'obs', obsSource: ' Webcam ', obsScene: 'Live', desc: 'Cam', file: 'x.jpg' }, { type: 'obs' }] });
         assert.deepStrictEqual(c.list, [{ type: 'obs', obsSource: 'Webcam', obsScene: 'Live', desc: 'Cam' }]);
@@ -94,6 +102,31 @@ function tmp() { return fs.mkdtempSync(path.join(os.tmpdir(), 'sm-test-')); }
         st.save(Object.assign({}, c, { list: [{ file: 'z.jpg' }] }));
         assert.ok(fs.existsSync(path.join(d, 'config.json.bak')));
         assert.strictEqual(JSON.parse(fs.readFileSync(path.join(d, 'config.json'))).list[0].file, 'z.jpg');
+    });
+
+    console.log('fonts');
+    await test('font families are read from this computer\'s font files', () => {
+        const fonts = require('../src/fonts');
+        const list = fonts.listFonts();
+        assert.ok(Array.isArray(list));
+        if (!list.length) { console.log('       (no font folders readable here, skipped)'); return; }
+        assert.ok(list.every((n) => typeof n === 'string' && n.length && n[0] !== '.' && n[0] !== '@'));
+        const lower = list.map((n) => n.toLowerCase());
+        assert.strictEqual(new Set(lower).size, lower.length, 'no duplicates');
+    });
+    await test('presets with fonts this computer lacks go back to the design font', () => {
+        const { fixConfigFonts } = require('../src/fonts');
+        const cfg = { titlebars: [{ header: 'a', font: 'Arial' }, { header: 'b', font: 'Font From Another PC' }, { header: 'c' }] };
+        const r = fixConfigFonts(cfg, ['arial', 'Tahoma']);
+        assert.deepStrictEqual(r.changed, ['Font From Another PC']);
+        assert.deepStrictEqual(r.cfg.titlebars.map((t) => t.font), ['Arial', undefined, undefined]);
+        assert.strictEqual(cfg.titlebars[1].font, 'Font From Another PC', 'input not modified');
+        assert.deepStrictEqual(fixConfigFonts(cfg, []).changed, [], 'unreadable font list changes nothing');
+    });
+    await test('titlebar font names are cleaned for CSS', () => {
+        const c = normalize({ titlebars: [{ header: 'a', body: 'b', font: '  Noto "Sans" Thai; } <x> ' }, { header: 'a', body: 'b', font: '   ' }] });
+        assert.strictEqual(c.titlebars[0].font, 'Noto Sans Thai x');
+        assert.ok(!('font' in c.titlebars[1]));
     });
 
     console.log('media-store');

@@ -18,22 +18,17 @@ const { createMediaStore } = require('./src/media-store');
 const { createSession } = require('./src/session');
 const { createI18n } = require('./src/i18n');
 const { createObsBridge } = require('./src/obs-bridge');
+const fonts = require('./src/fonts');
 const pkg = require('./package.json');
 
 /* ---------- folders ---------- */
 // npm start: the project folder. Packaged .exe: the folder that holds the .exe (portable).
-<<<<<<< HEAD
 // Microsoft Store (MSIX/AppX): the install folder is read-only, so use Documents\SlideMang.
 const ROOT = !app.isPackaged
     ? __dirname
     : process.windowsStore
         ? path.join(app.getPath('documents'), 'SlideMang')
         : (process.env.PORTABLE_EXECUTABLE_DIR || path.dirname(process.execPath));
-=======
-const ROOT = app.isPackaged
-    ? (process.env.PORTABLE_EXECUTABLE_DIR || path.dirname(process.execPath))
-    : __dirname;
->>>>>>> 758663cbf17c3209562bf9d6be118f122f4491d2
 const DATA_DIR = path.join(ROOT, 'data');
 const MEDIA_DIR = path.join(ROOT, 'media');
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
@@ -131,6 +126,20 @@ function ensureDirs() {
     if (firstRun) mediaStore.ensureSamples(SAMPLES_DIR); // sample files used by the default config
 }
 
+/* ---------- fonts ---------- */
+// A config made on another computer may use fonts this one does not have: those Titlebar presets
+// go back to the design font, and the change is saved so the preset shows what will really appear.
+function fixMissingFonts() {
+    fonts.listFontsAsync().then((list) => {
+        const r = fonts.fixConfigFonts(configStore.get(), list);
+        if (!r.changed.length) return;
+        configStore.save(r.cfg);
+        console.log('fonts not installed, presets set to the design font:', r.changed.join(', '));
+        if (session) session.onConfigChanged();
+        busSend({ type: 'SM_RELOAD', roles: ['controller', 'setup'], reason: 'config' });
+    }).catch(() => {});
+}
+
 /* ---------- server ---------- */
 let appServer = null;
 let serverState = { running: false, port: 0, error: '' };
@@ -163,6 +172,7 @@ async function startServer() {
                     if (oldChannel && oldChannel !== cfg.channel) appServer.broadcast(oldChannel, msg);
                 },
                 onReloadDisplays: () => reloadDisplays(),
+                listFonts: () => fonts.listFontsAsync(),
                 onDefaultsRequested: () => mediaStore.ensureSamples(SAMPLES_DIR),
                 onLanguage: (code) => setLanguage(code),
                 obsInfo: obsInfo,
@@ -301,6 +311,9 @@ function openWindow(key) {
     });
 
     win.loadURL(baseUrl() + '/' + def.file);
+    // display windows opened by hand start in Layout mode, so a blank (transparent) window is easy to find;
+    // windows reopened at startup (restoreOpen) stay clean so nothing extra shows on stream
+    if (isDisplay && !restoring) win.webContents.once('did-finish-load', () => setLayout(key, true));
     win.once('ready-to-show', () => { if (restoring) win.showInactive(); else win.show(); });
     win.setTitle(def.title);
 
@@ -608,6 +621,7 @@ app.whenReady().then(async () => {
     setupMediaPermissions();
     await startServer();
     createLauncher();
+    fixMissingFonts();
     if (serverState.running && settings.restoreOpen) {
         restoring = true;
         Object.keys(WINDOW_DEFS).forEach((k) => { if (settings.windows[k].open) openWindow(k); });

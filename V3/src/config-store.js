@@ -124,13 +124,24 @@ function normTitlebar(t) {
         edgeDist: num(t.edgeDist, 5, 0, 80),
         bottomDist: num(t.bottomDist, 5, 0, 90),
         showHeader: t.showHeader !== false,
+        layout: t.layout === 'stack' ? 'stack' : 'row',
+        corner: ['square', 'rounded', 'pill'].indexOf(t.corner) >= 0 ? t.corner : 'auto',
+        accent: ['right', 'both', 'none'].indexOf(t.accent) >= 0 ? t.accent : 'left',
+        headPos: (t.headPos === 'left' || t.headPos === 'right') ? t.headPos : 'center',
         align: pos.indexOf(t.align) >= 0 ? t.align : 'left',
         widthType: t.widthType === 'percent' ? 'percent' : 'auto',
         customWidth: num(t.customWidth, 80, 20, 100)
     };
     const bg = cleanRel(t.bgImage);
     if (bg) out.bgImage = bg;
+    const font = cleanFont(t.font);
+    if (font) out.font = font;
     return out;
+}
+
+/** a font family name for CSS: no quotes, braces or other characters that could break the style */
+function cleanFont(v) {
+    return str(v).replace(/["'\\;{}<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 100);
 }
 
 /** Always returns a complete, valid config object. */

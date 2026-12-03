@@ -330,7 +330,7 @@
 </div></div>
 
     <script>
-        var TB_DESIGN_COUNT = 30;
+        var TB_DESIGN_COUNT = 36;
 
         var TB_DESIGNS = [
             ['#e53935','#fff','#0f0f0f','#fff'], ['#0277bd','#fff','#0f0f0f','#fff'], ['#2e7d32','#fff','#0f0f0f','#fff'],
@@ -342,7 +342,9 @@
             ['#8d93a8','#fff','#4a4f63','#fff'], ['#ffffff','#000','#000000','#fff'],    ['#00ff41','#000','#000000','#00ff41'],
             ['#ffeb3b','#000','#ffffff','#000'], ['#8e24aa','#fff','#fce4ec','#6a1b9a'], ['#4a148c','#ffd54f','#1a0033','#fff'],
             ['#e65100','#fff','#1e0000','#ffcc80'], ['#4fc3f7','#01579b','#e1f5fe','#01579b'], ['#1b5e20','#c8e6c9','#0a1e0a','#c8e6c9'],
-            ['#ffea00','#000','#0a0a1a','#ff2a6d'], ['#111111','#fff','#f5f0e1','#222'], ['#ff4081','#fff','#1a1a1a','#fff']
+            ['#ffea00','#000','#0a0a1a','#ff2a6d'], ['#111111','#fff','#f5f0e1','#222'], ['#ff4081','#fff','#1a1a1a','#fff'],
+            ['#d0021b','#fff','#0a1878','#fff'], ['#ffc107','#000','#0f0f0f','#fff'],    ['#00b8d4','#fff','#00283c','#e0f7fa'],
+            ['#43a047','#fff','#ffffff','#1b5e20'], ['#ff4081','#fff','#1e0a2d','#fce4ec'], ['#ffffff','#111','#ffffff','#111']
         ];
 
         var APP = window.SlideMangApp || null;   // present only inside the SlideMang app
@@ -662,6 +664,7 @@
             renumberTb();
             updateCounts();
             checkMissingAll();
+            if (FONTS) refreshFontSelects();
         }
 
         function addMediaItem() {
@@ -848,12 +851,57 @@
             row.scrollIntoView({ block: 'nearest' }); row.querySelector('.t-header').focus();
         }
 
+        /* ---- fonts on the computer that runs SlideMang ('' = the design's own font) ---- */
+        var FONTS = null;          // null = not loaded yet, [] = could not be read
+        function fontKnown(name) {
+            if (!FONTS) return null;
+            var k = String(name).toLowerCase();
+            for (var i = 0; i < FONTS.length; i++) if (FONTS[i].toLowerCase() === k) return FONTS[i];
+            return null;
+        }
+        function fontOptions(cur) {
+            var list = (FONTS || []).slice();
+            if (cur && !fontKnown(cur)) list.unshift(cur);   // list not loaded / unreadable: keep the saved name
+            var h = '<option value="">' + esc(t('Design font')) + '</option>';
+            list.forEach(function (f) { h += '<option value="' + esc(f) + '"' + (f === cur ? ' selected' : '') + '>' + esc(f) + '</option>'; });
+            return h;
+        }
+        /** fill every preset's font list; a font this computer does not have goes back to the design font */
+        function refreshFontSelects() {
+            var changed = false;
+            document.querySelectorAll('#tb-container .t-font').forEach(function (sel) {
+                var cur = sel.value || sel.getAttribute('data-cur') || '';
+                var field = sel.closest('.row-field');
+                if (cur && FONTS && FONTS.length) {
+                    var known = fontKnown(cur);
+                    if (!known) { cur = ''; changed = true; field.classList.add('has-missing'); }
+                    else if (known !== cur) { cur = known; changed = true; }
+                }
+                sel.innerHTML = fontOptions(cur);
+                sel.value = cur;
+                sel.setAttribute('data-cur', cur);
+                sel.style.fontFamily = cur ? '"' + cur + '", sans-serif' : '';
+            });
+            if (changed) setDirty(true);
+        }
+        function loadFonts() {
+            return fetch('/api/fonts', { cache: 'no-store' }).then(function (r) { return r.json(); })
+                .then(function (j) { FONTS = (j && Array.isArray(j.fonts)) ? j.fonts : []; })
+                .catch(function () { FONTS = []; })
+                .then(refreshFontSelects);
+        }
+
         function addTbRow(s) {
             s = s || {};
             var preset = /^p\d+$/.test(s.preset || '') ? s.preset : 'p1';
             var hAlign = s.hAlign || 'center';
             var align = s.align || 'left';
             var wtype = s.widthType === 'percent' ? 'percent' : 'auto';
+            var layout = s.layout === 'stack' ? 'stack' : 'row';
+            var corner = ['square', 'rounded', 'pill'].indexOf(s.corner) >= 0 ? s.corner : 'auto';
+            var accent = ['right', 'both', 'none'].indexOf(s.accent) >= 0 ? s.accent : 'left';
+            var headPos = (s.headPos === 'left' || s.headPos === 'right') ? s.headPos : 'center';
+            var font = String(s.font || '');
 
             var designOpts = '';
             for (var n = 1; n <= TB_DESIGN_COUNT; n++) designOpts += '<option value="p' + n + '"' + (('p' + n) === preset ? ' selected' : '') + '>' + esc(t('Design {n}', { n: n })) + '</option>';
@@ -880,6 +928,12 @@
                     '<div class="row-field"><label>' + esc(t('Edge Dist (%):')) + '</label><input type="number" class="t-edge" min="0" max="80" value="' + numOr(s.edgeDist, 5) + '"></div>' +
                     '<div class="row-field"><label>' + esc(t('Bottom Dist (%):')) + '</label><input type="number" class="t-bottom" min="0" max="90" step="0.5" value="' + numOr(s.bottomDist, 5) + '"></div>' +
                     '<div class="row-field"><label class="checkbox-label"><input type="checkbox" class="t-showhead"' + (s.showHeader !== false ? ' checked' : '') + '> ' + esc(t('Show Header')) + '</label></div>' +
+                    '<div class="row-field"><label>' + esc(t('Bar Style:')) + '</label><select class="t-layout">' + selOpts([['row', t('Type 1')], ['stack', t('Type 2')]], layout) + '</select></div>' +
+                    '<div class="row-field"><label>' + esc(t('Corners:')) + '</label><select class="t-corner">' + selOpts([['auto', t('Design')], ['square', t('Square')], ['rounded', t('Rounded')], ['pill', t('Pill')]], corner) + '</select></div>' +
+                    '<div class="row-field"><label>' + esc(t('Accent Line:')) + '</label><select class="t-accent">' + selOpts([['left', t('On / Left side')], ['right', t('Right side (Type 2)')], ['both', t('Both sides (Type 2)')], ['none', t('Off / No line')]], accent) + '</select></div>' +
+                    '<div class="row-field"><label>' + esc(t('Label position (Type 2):')) + '</label><select class="t-headpos">' + selOpts(posPairs, headPos) + '</select></div>' +
+                    '<div class="row-field"><label>' + esc(t('Font:')) + '</label><select class="t-font" data-cur="' + esc(font) + '">' + fontOptions(font) + '</select>' +
+                        '<div class="miss-note">' + esc(t('⚠ Not installed on this computer, set to the design font')) + '</div></div>' +
                     '<div class="row-field"><label>' + esc(t('Text Align:')) + '</label><select class="t-align">' + selOpts(posPairs, align) + '</select></div>' +
                     '<div class="row-field"><label>' + esc(t('Width Type:')) + '</label><select class="t-wtype">' + selOpts([['auto', t('Auto')], ['percent', t('Custom %')]], wtype) + '</select></div>' +
                     '<div class="row-field"><label>' + esc(t('Width (%):')) + '</label><input type="number" class="t-wval" min="20" max="100" value="' + numOr(s.customWidth, 80) + '"></div>' +
@@ -893,6 +947,10 @@
             container.appendChild(div);
 
             var bgIn = div.querySelector('.t-bgimg');
+            var fontSel = div.querySelector('.t-font');
+            var fontPreview = function () { fontSel.style.fontFamily = fontSel.value ? '"' + fontSel.value + '", sans-serif' : ''; };
+            fontSel.addEventListener('change', function () { fontSel.closest('.row-field').classList.remove('has-missing'); fontSel.setAttribute('data-cur', fontSel.value); fontPreview(); });
+            fontPreview();
             div.querySelector('.b-bg').onclick = function () { pickInto(bgIn, 'image', ''); };
             bgIn.addEventListener('input', function () { checkMissing(bgIn); });
             div.querySelector('.b-up').onclick = function () { moveRow(this, -1, '.tb-row'); };
@@ -992,6 +1050,11 @@
                     edgeDist: numOr(row.querySelector('.t-edge').value, 5),
                     bottomDist: numOr(row.querySelector('.t-bottom').value, 5),
                     showHeader: row.querySelector('.t-showhead').checked,
+                    layout: row.querySelector('.t-layout').value,
+                    corner: row.querySelector('.t-corner').value,
+                    accent: row.querySelector('.t-accent').value,
+                    headPos: row.querySelector('.t-headpos').value,
+                    font: row.querySelector('.t-font').value,
                     align: row.querySelector('.t-align').value,
                     widthType: row.querySelector('.t-wtype').value,
                     customWidth: numOr(row.querySelector('.t-wval').value, 80)
@@ -1258,7 +1321,7 @@
                 $(id).addEventListener('change', function (e) { e.stopPropagation(); });
             });
             $('obs-pass').addEventListener('keydown', function (e) { if (e.key === 'Enter') obsApply(); });
-            loadFromServer().then(refreshMediaIndex);
+            loadFromServer().then(refreshMediaIndex).then(loadFonts);
             obsLoadInfo().then(function () { if (obsInfo.status && obsInfo.status.connected) obsEnsureSources(); });
         }
 

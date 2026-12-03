@@ -609,6 +609,42 @@
                     </div>
 
                     <div class="opt-cell">
+                        <div class="cell-title">Bar Style</div>
+                        <div class="btn-group-row">
+                            <button type="button" class="opt-btn" id="btn-layout-row" onclick="tb_setLayout('row')" data-tip="Header on the left of the text">Type 1</button>
+                            <button type="button" class="opt-btn" id="btn-layout-stack" onclick="tb_setLayout('stack')" data-tip="Small label on top, text box below">Type 2</button>
+                        </div>
+                        <div class="sub-row" id="tb-box-headpos" style="display:block;">
+                            <span>Label position</span>
+                            <div class="btn-group-row" style="margin-top:6px;">
+                                <button type="button" class="opt-btn" id="btn-headpos-left" onclick="tb_setHeadPos('left')">Left</button>
+                                <button type="button" class="opt-btn" id="btn-headpos-center" onclick="tb_setHeadPos('center')">Center</button>
+                                <button type="button" class="opt-btn" id="btn-headpos-right" onclick="tb_setHeadPos('right')">Right</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="opt-cell">
+                        <div class="cell-title">Corners</div>
+                        <div class="btn-group-row">
+                            <button type="button" class="opt-btn" id="btn-corner-auto" onclick="tb_setCorner('auto')" data-tip="Use the corners of the selected design">Design</button>
+                            <button type="button" class="opt-btn" id="btn-corner-square" onclick="tb_setCorner('square')">Square</button>
+                            <button type="button" class="opt-btn" id="btn-corner-rounded" onclick="tb_setCorner('rounded')">Rounded</button>
+                            <button type="button" class="opt-btn" id="btn-corner-pill" onclick="tb_setCorner('pill')">Pill</button>
+                        </div>
+                    </div>
+
+                    <div class="opt-cell" id="tb-box-accent">
+                        <div class="cell-title">Accent Line <small id="tb-accent-note"></small></div>
+                        <div class="btn-group-row">
+                            <button type="button" class="opt-btn" id="btn-accent-left" onclick="tb_setAccent('left')" data-no-i18n>On</button>
+                            <button type="button" class="opt-btn" id="btn-accent-right" onclick="tb_setAccent('right')" data-no-i18n>Right</button>
+                            <button type="button" class="opt-btn" id="btn-accent-both" onclick="tb_setAccent('both')" data-no-i18n>Both</button>
+                            <button type="button" class="opt-btn" id="btn-accent-none" onclick="tb_setAccent('none')" data-no-i18n>Off</button>
+                        </div>
+                    </div>
+
+                    <div class="opt-cell">
                         <div class="cell-title">Text Alignment <small>(Align)</small></div>
                         <div class="btn-group-row">
                             <button type="button" class="opt-btn" id="btn-align-left" onclick="tb_setAlign('left')">Left</button>
@@ -627,6 +663,14 @@
                             <span>Specify Width</span>
                             <input type="number" class="num-in" id="tb-input-widthval" value="80" min="20" max="100" oninput="tb_applyDraft()">
                             <span class="unit">%</span>
+                        </div>
+                    </div>
+
+                    <div class="opt-cell">
+                        <div class="cell-title">Font <small>(fonts on this computer)</small></div>
+                        <div class="sub-row plain" style="padding-top:0; margin-top:0; display:block;">
+                            <select class="bg-in" id="tb-input-font" onchange="tb_setFont(this.value)" data-no-i18n></select>
+                            <div id="tb-font-note" style="font-size:11px; color:#ffb74d; margin-top:4px;"></div>
                         </div>
                     </div>
 
@@ -802,6 +846,11 @@
         edgeDist: 5,
         bottomDist: 5,
         showHeader: true,
+        layout: 'row',
+        corner: 'auto',
+        accent: 'left',
+        headPos: 'center',
+        font: '',
         align: 'left',
         widthType: 'auto',
         customWidth: 80,
@@ -836,7 +885,9 @@
         ['#8d93a8','#fff','#4a4f63','#fff'], ['#ffffff','#000','#000000','#fff'],    ['#00ff41','#000','#000000','#00ff41'],
         ['#ffeb3b','#000','#ffffff','#000'], ['#8e24aa','#fff','#fce4ec','#6a1b9a'], ['#4a148c','#ffd54f','#1a0033','#fff'],
         ['#e65100','#fff','#1e0000','#ffcc80'], ['#4fc3f7','#01579b','#e1f5fe','#01579b'], ['#1b5e20','#c8e6c9','#0a1e0a','#c8e6c9'],
-        ['#ffea00','#000','#0a0a1a','#ff2a6d'], ['#111111','#fff','#f5f0e1','#222'], ['#ff4081','#fff','#1a1a1a','#fff']
+        ['#ffea00','#000','#0a0a1a','#ff2a6d'], ['#111111','#fff','#f5f0e1','#222'], ['#ff4081','#fff','#1a1a1a','#fff'],
+        ['#d0021b','#fff','#0a1878','#fff'], ['#ffc107','#000','#0f0f0f','#fff'],    ['#00b8d4','#fff','#00283c','#e0f7fa'],
+        ['#43a047','#fff','#ffffff','#1b5e20'], ['#ff4081','#fff','#1e0a2d','#fce4ec'], ['#ffffff','#111','#ffffff','#111']
     ];
     var tbp_data = [];
 
@@ -1111,7 +1162,7 @@
         if (ed && typeof ed === 'object') {
             // do not overwrite what the user is typing in this Controller right now
             var typing = document.activeElement && (document.activeElement.id === 'tb-input-header' || document.activeElement.id === 'tb-input-body');
-            ['preset', 'hAlign', 'edgeDist', 'bottomDist', 'showHeader', 'align', 'widthType', 'customWidth', 'bgImage', 'slot'].forEach(function (k) {
+            ['preset', 'hAlign', 'edgeDist', 'bottomDist', 'showHeader', 'layout', 'corner', 'accent', 'headPos', 'font', 'align', 'widthType', 'customWidth', 'bgImage', 'slot'].forEach(function (k) {
                 if (ed[k] !== undefined && ed[k] !== null) tb_state[k] = ed[k];
             });
             if (!typing) {
@@ -1140,6 +1191,8 @@
             editor: {
                 header: tb_state.header, body: tb_state.body, preset: tb_state.preset, hAlign: tb_state.hAlign,
                 edgeDist: tb_state.edgeDist, bottomDist: tb_state.bottomDist, showHeader: tb_state.showHeader,
+                layout: tb_state.layout, corner: tb_state.corner, accent: tb_state.accent,
+                headPos: tb_state.headPos, font: tb_state.font,
                 align: tb_state.align, widthType: tb_state.widthType, customWidth: tb_state.customWidth,
                 bgImage: tb_state.bgImage, slot: tb_state.slot
             },
@@ -1392,6 +1445,7 @@
             if (b) b.classList.toggle('selected', ('p' + (i + 1)) === presetName);
         });
         md_$('dsn-current').innerText = 'Preset ' + String(presetName).replace('p', '');
+        if (md_$('tb-box-accent')) tb_refreshAccentUI();
         tb_applyDraft();
     }
 
@@ -1408,6 +1462,94 @@
         md_$('btn-head-show').classList.toggle('selected', show);
         md_$('btn-head-hide').classList.toggle('selected', !show);
         md_$('tb-header-container').style.display = show ? 'block' : 'none';
+        tb_applyDraft();
+    }
+
+    function tb_setLayout(v) {
+        tb_state.layout = v === 'stack' ? 'stack' : 'row';
+        md_$('btn-layout-row').classList.toggle('selected', tb_state.layout === 'row');
+        md_$('btn-layout-stack').classList.toggle('selected', tb_state.layout === 'stack');
+        md_$('tb-box-headpos').classList.toggle('disabled', tb_state.layout !== 'stack');
+        tb_refreshAccentUI();
+        tb_applyDraft();
+    }
+
+    // designs whose text box has a colored side line (see display-titlebar.html)
+    var TB_ACCENT_PRESETS = ['p1', 'p2', 'p3', 'p4', 'p11', 'p22', 'p25', 'p27'];
+    /* ---- font: list from the computer that runs SlideMang ('' = the design's own font) ---- */
+    var tb_fonts = null;          // null = not loaded yet, [] = could not be read
+    function tb_fontKnown(name) {
+        if (!tb_fonts) return null;
+        var k = String(name).toLowerCase();
+        for (var i = 0; i < tb_fonts.length; i++) if (tb_fonts[i].toLowerCase() === k) return tb_fonts[i];
+        return null;
+    }
+    function tb_fillFonts() {
+        var sel = md_$('tb-input-font');
+        if (!sel) return;
+        var cur = tb_state.font || '';
+        var list = (tb_fonts || []).slice();
+        if (cur && !tb_fontKnown(cur)) list.unshift(cur);   // list not loaded / unreadable: keep the saved name
+        var h = '<option value="">' + esc(t('Design font')) + '</option>';
+        list.forEach(function (f) { h += '<option value="' + esc(f) + '"' + (f === cur ? ' selected' : '') + '>' + esc(f) + '</option>'; });
+        sel.innerHTML = h;
+        sel.value = cur;
+        sel.style.fontFamily = cur ? '"' + cur + '", sans-serif' : '';
+    }
+    function tb_setFont(v) {
+        tb_state.font = String(v || '');
+        md_$('tb-font-note').innerText = '';
+        tb_fillFonts();
+        tb_applyDraft();
+    }
+    /** a font this computer does not have (state from another PC / an old save) goes back to the design font */
+    function tb_checkFont() {
+        var cur = tb_state.font || '';
+        if (!cur || !tb_fonts || !tb_fonts.length) return;
+        var known = tb_fontKnown(cur);
+        if (known) { if (known !== cur) { tb_state.font = known; md_save(); } tb_fillFonts(); return; }
+        tb_state.font = '';
+        tb_fillFonts();
+        md_$('tb-font-note').innerText = t('"{font}" is not installed on this computer, so the design font is used.', { font: cur });
+        md_save();
+    }
+    function tb_loadFonts() {
+        fetch('/api/fonts', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+            tb_fonts = (j && Array.isArray(j.fonts)) ? j.fonts : [];
+            tb_fillFonts();
+            tb_checkFont();
+        }).catch(function () { tb_fonts = []; tb_fillFonts(); });
+    }
+
+    function tb_setHeadPos(v) {
+        tb_state.headPos = (v === 'left' || v === 'right') ? v : 'center';
+        ['left', 'center', 'right'].forEach(function (a) { md_$('btn-headpos-' + a).classList.toggle('selected', a === tb_state.headPos); });
+        tb_applyDraft();
+    }
+    function tb_setAccent(v) {
+        tb_state.accent = ['right', 'both', 'none'].indexOf(v) >= 0 ? v : 'left';
+        tb_refreshAccentUI();
+        tb_applyDraft();
+    }
+    function tb_refreshAccentUI() {
+        var stack = tb_state.layout === 'stack';
+        var acc = tb_state.accent || 'left';
+        if (!stack && acc !== 'none') acc = 'left';
+        md_$('btn-accent-left').innerText = stack ? t('Left side') : t('On');
+        md_$('btn-accent-none').innerText = stack ? t('No line') : t('Off');
+        md_$('btn-accent-right').innerText = t('Right side');
+        md_$('btn-accent-both').innerText = t('Both sides');
+        md_$('btn-accent-right').style.display = stack ? '' : 'none';
+        md_$('btn-accent-both').style.display = stack ? '' : 'none';
+        ['left', 'right', 'both', 'none'].forEach(function (a) { md_$('btn-accent-' + a).classList.toggle('selected', a === acc); });
+        var has = TB_ACCENT_PRESETS.indexOf(tb_state.preset) >= 0;
+        md_$('tb-box-accent').style.opacity = has ? '' : '0.45';
+        md_$('tb-accent-note').innerText = has ? '' : t('(This design has no line)');
+    }
+
+    function tb_setCorner(v) {
+        tb_state.corner = ['square', 'rounded', 'pill'].indexOf(v) >= 0 ? v : 'auto';
+        ['auto', 'square', 'rounded', 'pill'].forEach(function (c) { md_$('btn-corner-' + c).classList.toggle('selected', c === tb_state.corner); });
         tb_applyDraft();
     }
 
@@ -1479,7 +1621,9 @@
         return {
             type: 'TITLE_BAR_UPDATE', visible: tb_state.visible, header: tb_state.header, body: tb_state.body,
             preset: tb_state.preset, hAlign: tb_state.hAlign, edgeDist: tb_state.edgeDist, bottomDist: tb_state.bottomDist,
-            showHeader: tb_state.showHeader, align: tb_state.align, widthType: tb_state.widthType, customWidth: tb_state.customWidth,
+            showHeader: tb_state.showHeader, layout: tb_state.layout, corner: tb_state.corner, accent: tb_state.accent,
+            headPos: tb_state.headPos, font: tb_state.font,
+            align: tb_state.align, widthType: tb_state.widthType, customWidth: tb_state.customWidth,
             bgImage: tb_state.bgImage, dir: tbDirection
         };
     }
@@ -1598,6 +1742,11 @@
         tb_setPreset(s.preset || 'p1');
         tb_setHAlign(s.hAlign || 'center');
         tb_setShowHeader(s.showHeader !== false);
+        tb_setLayout(s.layout || 'row');
+        tb_setCorner(s.corner || 'auto');
+        tb_setAccent(s.accent || 'left');
+        tb_setHeadPos(s.headPos || 'center');
+        tb_state.font = s.font || ''; md_$('tb-font-note').innerText = ''; tb_fillFonts(); tb_checkFont();
         tb_setAlign(s.align || 'left');
         tb_setWidthType(s.widthType || 'auto');
         tb_suppress = false;
@@ -1631,6 +1780,11 @@
 
         tb_setHAlign(tb_state.hAlign || 'center');
         tb_setShowHeader(tb_state.showHeader !== false);
+        tb_setLayout(tb_state.layout || 'row');
+        tb_setCorner(tb_state.corner || 'auto');
+        tb_setAccent(tb_state.accent || 'left');
+        tb_setHeadPos(tb_state.headPos || 'center');
+        tb_fillFonts(); tb_checkFont();
         tb_setAlign(tb_state.align || 'left');
         tb_setWidthType(tb_state.widthType || 'auto');
         tb_setPreset(tb_state.preset || 'p1');
@@ -2327,6 +2481,11 @@
             edgeDist: 5,
             bottomDist: 5,
             showHeader: true,
+            layout: 'row',
+            corner: 'auto',
+            accent: 'left',
+            headPos: 'center',
+            font: '',
             align: 'left',
             widthType: 'auto',
             customWidth: 80,
@@ -2354,6 +2513,7 @@
     tbp_data = tbp_list();
     var sm_hadSession = md_load();
     tb_buildDesignRow();
+    tb_loadFonts();
 
     if (!tb_state._restored && tbp_data.length) {
         ui_refreshAll();
