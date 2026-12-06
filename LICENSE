@@ -1,0 +1,60 @@
+SlideMang End User License Agreement
+
+Copyright (c) 2026 KaLaMangVT. All rights reserved.
+
+SlideMang ("the Software") is proprietary software owned by KaLaMangVT ("the
+Licensor"). By installing or using the Software you agree to these terms.
+
+1. License
+   The Licensor grants you a personal, non-exclusive, non-transferable license
+   to install and use copies of the Software that you obtained from the
+   Microsoft Store or received directly from the Licensor. You may use the Software for personal and commercial
+   purposes, including monetized live streams and videos.
+
+2. Restrictions
+   You may not, without the Licensor's prior written permission:
+   a. sell, rent, lease, sublicense or redistribute the Software, in whole or
+      in part, alone or bundled with another product or service;
+   b. modify, translate or create derivative works of the Software, except for
+      the language files and settings the Software is designed to let you
+      change;
+   c. reverse engineer, decompile or disassemble the Software, except where
+      the law expressly allows it despite this restriction;
+   d. remove or alter any copyright or ownership notice;
+   e. use the name "SlideMang" or its logo and icons for another product.
+
+3. Your content
+   Media files, settings and anything you create with the Software remain
+   yours. The Licensor claims no rights over them.
+
+4. Ownership
+   The Software is licensed, not sold. The Licensor keeps all rights not
+   expressly granted in this agreement. The source code is confidential and is
+   not provided under this agreement.
+
+5. Earlier versions
+   Versions up to and including 3.0.0 were released under the GNU General
+   Public License v3.0, and version 3.0.1 under the MIT License with the
+   Commons Clause. Copies of those versions remain under the licenses they
+   were released with. This agreement applies to all later versions.
+
+6. Third-party components
+   The Software includes third-party components (such as Electron and
+   Chromium) that are provided under their own licenses.
+
+7. Termination
+   This license ends automatically if you break these terms. When it ends you
+   must stop using the Software and delete your copies.
+
+8. No warranty
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+9. Limitation of liability
+   TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE LICENSOR IS NOT LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+   Rights you have under mandatory consumer law, and the Microsoft Store's own
+   terms for copies bought there, are not affected.
+
+Contact: https://github.com/KaLaMangVT/SlideMang/issues

@@ -1,0 +1,73 @@
+name: Bug report
+description: Something does not work as expected (เขียนเป็นภาษาไทยได้)
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please do not paste passwords (for example the OBS password in `data/settings.json`).
+  - type: input
+    id: version
+    attributes:
+      label: SlideMang version
+      description: Shown in Launcher → About
+      placeholder: "3.0.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition
+      options:
+        - Microsoft Store
+        - Portable (.exe)
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 24H2"
+  - type: input
+    id: obs
+    attributes:
+      label: OBS version (if the problem involves OBS)
+      placeholder: "OBS 31.0"
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it happen?
+      options:
+        - Launcher
+        - Controller
+        - Setup Media
+        - OBS display windows (Titlebar / Slides / Background)
+        - OBS connection (scenes / sources)
+        - Camera / screen capture
+        - Phone or another device on the network
+        - Installing or updating
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or error messages
+      description: Press F12 in the window that has the problem and copy any red text from the Console tab. Drag images here.

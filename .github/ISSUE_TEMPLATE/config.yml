@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: User guide
+    url: https://github.com/KaLaMangVT/SlideMang#readme
+    about: Setup, OBS, phone control and troubleshooting.
+  - name: Get SlideMang on the Microsoft Store
+    url: https://apps.microsoft.com/detail/9P69XQJHXS6S
+    about: Download and automatic updates.
